@@ -6,4 +6,4 @@ components:
   - ../../components/sops
 
 resources:
-  - ./syncthing/ks.yaml
+ # - ./syncthing/ks.yaml
