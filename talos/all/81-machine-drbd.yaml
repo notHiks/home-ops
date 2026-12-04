@@ -8,3 +8,7 @@ machine:
       - name: drbd_transport_tcp
       # LVM_THIN storage pools require this module
       - name: dm-thin-pool
+  kubelet:
+    extraConfig:
+      shutdownGracePeriod: 120s
+      shutdownGracePeriodCriticalPods: 60s
