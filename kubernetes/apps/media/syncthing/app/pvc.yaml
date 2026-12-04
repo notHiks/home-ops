@@ -10,4 +10,4 @@ spec:
   resources:
     requests:
       storage: 1050Gi
-  storageClassName: linbit-local
+  storageClassName: miroir-local
