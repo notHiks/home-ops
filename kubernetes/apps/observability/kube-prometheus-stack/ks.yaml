@@ -5,9 +5,9 @@ kind: Kustomization
 metadata:
   name: kube-prometheus-stack
 spec:
-  dependsOn:
-    - name: linstor
-      namespace: flux-system
+  #  dependsOn:
+  #    - name: linstor
+  #      namespace: flux-system
   interval: 1h
   patches: []
   path: ./kubernetes/apps/observability/kube-prometheus-stack/app
