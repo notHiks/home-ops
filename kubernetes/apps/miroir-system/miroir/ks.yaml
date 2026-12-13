@@ -6,13 +6,11 @@ metadata:
   name: miroir
 spec:
   interval: 1h
-  patches: []
   path: ./kubernetes/apps/miroir-system/miroir/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: miroir
   targetNamespace: miroir-system
   wait: true
 ---
@@ -25,12 +23,10 @@ spec:
   dependsOn:
     - name: miroir
   interval: 1h
-  patches: []
   path: ./kubernetes/apps/miroir-system/miroir/config
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: miroir
   targetNamespace: miroir-system
   wait: true

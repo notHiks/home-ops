@@ -11,13 +11,11 @@ spec:
       name: kopiur
       namespace: kopiur-system
   interval: 1h
-  patches: []
   path: ./kubernetes/apps/kopiur-system/kopiur/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: kopiur
   targetNamespace: kopiur-system
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -29,11 +27,9 @@ spec:
   dependsOn:
     - name: kopiur
   interval: 1h
-  patches: []
   path: ./kubernetes/apps/kopiur-system/kopiur/repository
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: kopiur
   targetNamespace: kopiur-system
