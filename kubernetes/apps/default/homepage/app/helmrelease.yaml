@@ -11,9 +11,6 @@ spec:
       ref:
         tag: 5.3.0
   interval: 1h
-  chartRef:
-    kind: OCIRepository
-    name: homepage
   install:
     remediation:
       retries: 3
