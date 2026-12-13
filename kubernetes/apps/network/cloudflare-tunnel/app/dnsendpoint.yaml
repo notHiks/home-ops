@@ -7,4 +7,4 @@ spec:
   endpoints:
     - dnsName: "external.${SECRET_DOMAIN}"
       recordType: CNAME
-      targets: ["ce287067-f3f7-46e7-a90b-5cf71f42791d.cfargotunnel.com"]
+      targets: ["7e5c3b8e-3f44-4d88-bb50-438c82de507f.cfargotunnel.com"]
