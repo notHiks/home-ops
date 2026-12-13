@@ -14,11 +14,6 @@ spec:
   interval: 1h
   values:
     leaderElect: true
-    serviceAccount:
-      automountServiceAccountToken: true
-    controller:
-      serviceAccount:
-        automountServiceAccountToken: true
     extraVolumes:
       - name: vault-token
         projected:
