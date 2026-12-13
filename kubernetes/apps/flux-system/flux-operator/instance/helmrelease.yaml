@@ -4,16 +4,27 @@ kind: HelmRelease
 metadata:
   name: flux-instance
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: flux-instance
+    spec:
+      url: oci://ghcr.io/controlplaneio-fluxcd/charts/flux-instance
+      ref:
+        tag: 0.64.0
   interval: 1h
   values:
     commonAnnotations:
       fluxcd.controlplane.io/reconcileArtifactEvery: 1h
     instance:
+      components:
+        - source-controller
+        - kustomize-controller
+        - helm-controller
+        - notification-controller
+        - source-watcher
       cluster:
         networkPolicy: false
+        # Preset for helm/kustomize/source-controller workers, resources and Helm index caching
+        size: medium
       sync:
         kind: GitRepository
         url: "https://github.com/notHiks/home-ops.git"
@@ -46,6 +57,10 @@ spec:
                       - op: add
                         path: /spec/deletionPolicy
                         value: WaitForTermination
+                      # Each app reads its own artifact, so dependsOn does not wait for a dependency to apply the same commit
+                      - op: add
+                        path: /spec/retryInterval
+                        value: 2m
                       - op: add
                         path: /spec/patches/0
                         value:
@@ -59,13 +74,11 @@ spec:
                                 crds: CreateReplace
                                 strategy:
                                   name: RetryOnFailure
-                              rollback:
-                                cleanupOnFail: true
                               upgrade:
                                 cleanupOnFail: true
                                 crds: CreateReplace
-                                remediation:
-                                  retries: 2
+                                strategy:
+                                  name: RetryOnFailure
                           target:
                             group: helm.toolkit.fluxcd.io
                             kind: HelmRelease
@@ -76,46 +89,8 @@ spec:
               group: kustomize.toolkit.fluxcd.io
               kind: Kustomization
               name: flux-system
-          - # Increase the number of workers
+          - # Enable in-memory kustomize builds
             patch: |
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --concurrent=10
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --requeue-dependency=5s
-            target:
-              kind: Deployment
-              name: (helm-controller|source-controller)
-          - # Increase the memory limits - Orginal value 1Gi
-            patch: |
-              apiVersion: apps/v1
-              kind: Deployment
-              metadata:
-                name: all
-              spec:
-                template:
-                  spec:
-                    containers:
-                      - name: manager
-                        resources:
-                          requests:
-                            cpu: 50m
-                            memory: 128Mi
-                          limits:
-                            cpu: 250m
-                            memory: 512Mi
-            target:
-              kind: Deployment
-              name: (kustomize-controller|helm-controller|source-controller)
-          - # Increase the number of workers and enable in-memory kustomize builds
-            patch: |
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --concurrent=20
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --requeue-dependency=5s
               - op: replace
                 path: /spec/template/spec/volumes/0
                 value:
@@ -125,20 +100,6 @@ spec:
             target:
               kind: Deployment
               name: kustomize-controller
-          - # Enable Helm repositories caching
-            patch: |
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --helm-cache-max-size=10
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --helm-cache-ttl=60m
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --helm-cache-purge-interval=5m
-            target:
-              kind: Deployment
-              name: source-controller
           - # Flux near OOM detection for Helm
             patch: |
               - op: add
@@ -177,11 +138,11 @@ spec:
             target:
               kind: Deployment
               name: (helm-controller|kustomize-controller)
-          - # Cancel health checks on new Kustomizations revisions
+          - # Cancel health checks on new Kustomization and HelmRelease revisions
             patch: |-
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --feature-gates=CancelHealthCheckOnNewRevision=true
             target:
               kind: Deployment
-              name: kustomize-controller
+              name: (helm-controller|kustomize-controller)
