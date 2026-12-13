@@ -6,6 +6,7 @@ metadata:
   name: miroir
 spec:
   interval: 1h
+  patches: []
   path: ./kubernetes/apps/miroir-system/miroir/app
   prune: true
   sourceRef:
@@ -23,6 +24,7 @@ spec:
   dependsOn:
     - name: miroir
   interval: 1h
+  patches: []
   path: ./kubernetes/apps/miroir-system/miroir/config
   prune: true
   sourceRef:

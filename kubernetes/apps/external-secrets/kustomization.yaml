@@ -8,4 +8,5 @@ components:
   - ../../components/sops
 
 resources:
-  - ./vault/ks.yaml
+  - ./namespace.yaml
+  - ./external-secrets/ks.yaml

@@ -6,6 +6,7 @@ metadata:
   name: tuppr
 spec:
   interval: 1h
+  patches: []
   path: ./kubernetes/apps/tuppr-system/tuppr/app
   prune: true
   sourceRef:
@@ -23,6 +24,7 @@ spec:
   dependsOn:
     - name: tuppr
   interval: 1h
+  patches: []
   path: ./kubernetes/apps/tuppr-system/tuppr/upgrades
   prune: true
   sourceRef:
