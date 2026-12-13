@@ -5,16 +5,19 @@ kind: HelmRelease
 metadata:
   name: kopiur
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: kopiur
+    spec:
+      url: oci://ghcr.io/home-operations/charts/kopiur
+      ref:
+        tag: 0.11.6
   interval: 1h
   values:
     monitoring:
       dashboards:
         enabled: true
         grafanaOperator:
-          enabled: false
+          enabled: true
           matchLabels:
             dashboards: grafana
       prometheusRule:
@@ -22,7 +25,6 @@ spec:
       serviceMonitor:
         enabled: true
     podSecurityContext:
-      runAsNonRoot: true
       runAsUser: 1000
       runAsGroup: 1000
       fsGroup: 1000
@@ -32,3 +34,25 @@ spec:
         cpu: 100m
       limits:
         memory: 2Gi
+    ui:
+      enabled: true
+      auth:
+        anonymous:
+          enabled: true
+          user: &uiUser kopiur-ui-anonymous
+      networkPolicy:
+        enabled: true
+        proxySelector:
+          namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: network
+          podSelector:
+            matchLabels:
+              gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+      rbac:
+        bindings:
+          - role: user
+            users:
+              - *uiUser
+      serviceMonitor:
+        enabled: true

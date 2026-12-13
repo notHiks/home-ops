@@ -3,12 +3,8 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app homepage
-  namespace: &namespace default
+  name: homepage
 spec:
-  commonMetadata:
-    labels:
-      app.kubernetes.io/name: *app
   interval: 1h
   patches: []
   path: ./kubernetes/apps/default/homepage/app
@@ -18,8 +14,6 @@ spec:
         kind: Secret
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  targetNamespace: *namespace
-  timeout: 5m
+    kind: ExternalArtifact
+    name: homepage
+  targetNamespace: default

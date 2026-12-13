@@ -4,10 +4,13 @@ kind: HelmRelease
 metadata:
   name: &app homepage
 spec:
-  interval: 1h
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: homepage
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.3.0
+  interval: 1h
   install:
     remediation:
       retries: 3
@@ -31,9 +34,9 @@ spec:
             env:
               TZ: Europe/London
               HOMEPAGE_ALLOWED_HOSTS: homepage.${SECRET_DOMAIN}
-          #  envFrom:
-          #    - secretRef:
-          #        name: homepage-secret
+            #  envFrom:
+            #    - secretRef:
+            #        name: homepage-secret
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false
